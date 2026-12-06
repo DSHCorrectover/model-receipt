@@ -1,0 +1,15 @@
+{
+  "name": "@correctover/model-receipt",
+  "version": "0.2.0",
+  "description": "Agent-side signed model response receipts: prove what model was claimed, what was returned, and that neither was silently altered. CCS receipt philosophy applied to the routing/service layer.",
+  "type": "module",
+  "main": "src/index.mjs",
+  "scripts": {
+    "test": "node test/run-all.mjs",
+    "mutation": "node test/mutation-check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "Apache-2.0"
+}

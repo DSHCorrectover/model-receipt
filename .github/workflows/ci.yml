@@ -1,0 +1,44 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['npm-v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install (zero deps, just lockfile sanity)
+        run: npm install --no-audit --no-fund
+      - name: Vector suite (46 vectors, all must pass)
+        run: npm test
+      - name: Mutation matrix (4 mutations, all must be RED)
+        run: npm run mutation
+      - name: Artifact assertion
+        run: |
+          set -euo pipefail
+          test -f src/index.mjs
+          test -f vectors/vectors.mjs
+          test -n "$(ls -A src)"
+          echo "CI PASS on node ${{ matrix.node }}"
+
+  clean-replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fresh copy replay (no node_modules, no state)
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/replay && cp -r . /tmp/replay && cd /tmp/replay
+          rm -rf node_modules package-lock.json
+          node test/run-all.mjs
+          echo "CLEAN REPLAY PASS"
